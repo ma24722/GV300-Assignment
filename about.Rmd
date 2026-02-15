@@ -1,0 +1,27 @@
+---
+title: "About this site"
+description: |
+  Some additional details about the website
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+```
+
+## About me
+
+My name is Mohammed M N O Almutairi and I’m from Kuwait. I’m currently in my third year studying Political Science and International Relations at Essex University.
+
+Outside my studies, I enjoy sports and staying active. Football is my main sport, and I also like snowboarding and wakeboarding when I get the chance.
+
+## About this website
+
+I created this site for my GV300 coursework. It is a simple place where I can show my work clearly.
+
+## The site includes:
+
+A showcase page with a short explanation of my project
+
+A code example that shows how I cleaned and explored the data
+
+One visualisation, with a short interpretation in plain language

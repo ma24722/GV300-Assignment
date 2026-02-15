@@ -1,0 +1,123 @@
+---
+title: "showcase"
+description: "Graphs from my first assignment"
+site: distill::distill_website
+---
+
+## Graphs from my first assignment
+
+This page uses the UK Parliament election results data to explore turnout across countries in the UK. I cleaned the data to get one row per constituency, then I plotted turnout so the differences are easy to see.
+
+```{r load_packages_data, eval=FALSE}
+# Install required packages if not already installed
+install.packages(c("stringr", "readr", "ggplot2", "curl", "tidyverse"))
+```
+
+```{r load_libraries}
+# Load the installed packages into the R session
+library(stringr)    # For string manipulation functions
+library(readr)      # For reading CSV files efficiently
+library(ggplot2)    # For data visualization and plotting
+library(curl)       # For handling URL connections
+library(tidyverse)  # Loads core tidyverse packages (dplyr, tidyr, etc.)
+library(tidyr)
+library(dplyr)
+```
+
+```{r data_processing}
+uk_csv <- "https://electionresults.parliament.uk/general-elections/6/candidacies.csv"
+uk_raw <- readr::read_csv(uk_csv, show_col_types = FALSE)
+
+names(uk_raw) <- names(uk_raw) %>% tolower() %>% str_replace_all("\\s+", "_")
+
+uk1 <- uk_raw %>%
+  filter(!`election_is_by-election`)
+
+uk2 <- uk1 %>%
+  select(
+    constituency = constituency_name,
+    country      = country_name,
+    valid_votes  = candidate_vote_count,
+    electorate   = electorate
+  )
+
+uk3 <- uk2 %>%
+  group_by(country, constituency) %>%
+  summarise(
+    valid_votes = sum(valid_votes, na.rm = TRUE),
+    electorate  = max(electorate, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+uk <- uk3 %>%
+  mutate(turnout_registered = 100 * valid_votes / electorate) %>%
+  filter(is.finite(turnout_registered), electorate > 0)
+
+overall_mean <- mean(uk$turnout_registered, na.rm = TRUE)
+overall_median <- median(uk$turnout_registered, na.rm = TRUE)
+
+glimpse(uk)
+
+```
+
+##Chart 1, Boxplot with reference lines
+
+
+```{r boxplot_facets}
+cat("Creating box plots with reference lines to show distributions by country...\n")
+boxplot_facets <- ggplot(uk, aes(x = country, y = turnout_registered, fill = country)) +
+  geom_boxplot(alpha = 0.7, outlier.shape = NA) +
+  geom_jitter(width = 0.2, alpha = 0.3, size = 0.8) +
+  geom_hline(yintercept = overall_mean, linetype = "dashed", color = "red", linewidth = 0.8) +
+  geom_hline(yintercept = overall_median, linetype = "dotted", color = "blue", linewidth = 0.8) +
+  labs(
+    title = "Turnout Distribution by Country - Box Plot View",
+    subtitle = "Dashed red line = overall mean, Dotted blue line = overall median",
+    x = "Country",
+    y = "Turnout (% of registered voters)",
+    caption = "Source: UK Parliament Election Results 2024"
+  ) +
+  scale_fill_brewer(palette = "Set2") +
+  theme_minimal() +
+  theme(
+    legend.position = "none",
+    axis.text.x = element_text(angle = 45, hjust = 1)
+  )
+
+print(boxplot_facets)
+```
+
+
+## Violin plot to show density
+
+```{r violin_plots}
+cat("Creating violin plots to show density distributions...\n")
+violin_plot <- ggplot(uk, aes(x = country, y = turnout_registered, fill = country)) +
+  geom_violin(alpha = 0.6, trim = FALSE) +
+  geom_boxplot(width = 0.2, alpha = 0.8, outlier.shape = NA) +
+  geom_hline(yintercept = overall_mean, linetype = "dashed", color = "red", linewidth = 1) +
+  stat_summary(fun = mean, geom = "point", shape = 18, size = 3, color = "white") +
+  labs(
+    title = "Turnout Distribution by Country - Violin Plot View",
+    subtitle = "Violin shape shows density, White diamond = country mean, Dashed line = overall mean",
+    x = "Country",
+    y = "Turnout (% of registered voters)",
+    caption = "Violin width represents density of constituencies at each turnout level"
+  ) +
+  scale_fill_brewer(palette = "Pastel1") +
+  theme_minimal() +
+  theme(
+    legend.position = "none",
+    axis.text.x = element_text(angle = 45, hjust = 1)
+  )
+
+print(violin_plot)
+```
+
+## Why I chose these charts
+
+I used a boxplot because it gives a quick summary of each country, the middle turnout level, the spread, and any unusual constituencies. It also makes it easy to compare countries side by side without guessing from many separate histograms.
+
+I added the violin plot because it shows the shape of the distribution. Two countries can have the same median but very different patterns, for example one might have turnout clustered around one level while another has turnout spread across several levels.
+
+The mean and median reference lines help me judge whether each country tends to sit above or below the overall UK pattern.

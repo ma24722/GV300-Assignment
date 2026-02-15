@@ -1,0 +1,29 @@
+---
+title: "Mohammed M N O Almutairi"
+description: |
+  Welcome, this is my GV300 website where I share my coursework and a short showcase.
+site: distill::distill_website
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+```
+
+
+## Hello
+
+My name is Mohammed M N O Almutairi. I’m from Kuwait and I’m currently in my third year of a degree in Political Science and International Relations.
+
+I made this website for GV300. It brings my coursework into one place and highlights a few parts I’m most proud of, including a short code example and one clear chart.
+
+## What you will find here
+
+You can start with my main showcase page, then use the menu to explore the rest of the site.
+
+Go to the showcase page: [Showcase](showcase.html)
+
+## A bit about me
+
+Outside study, I spend a lot of time around sport. I enjoy football, and I also like snowboarding and wakeboarding. I like sports where you can keep learning and improving with practice.
+
+If you want more background, check the About page from the navigation bar.

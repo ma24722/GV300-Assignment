@@ -1,0 +1,14 @@
+name: "GV300"
+title: "GV 300 Student Assignment: Personal Website "
+description: |
+  GV 300 Student Assignment: Personal Website 
+output_dir: "docs"
+navbar:
+    right:
+    - text: "Home"
+      href: index.html
+    - text: "About"
+      href: about.html
+    - text: "Showcase"
+      href: showcase.html
+output: distill::distill_article
